@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: acestep-frontend
+  namespace: acestep
+  labels:
+    app: acestep-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: acestep-frontend
+  template:
+    metadata:
+      labels:
+        app: acestep-frontend
+    spec:
+      containers:
+      - name: nginx
+        image: nginxinc/nginx-unprivileged:alpine
+        ports:
+        - containerPort: 8080
+        volumeMounts:
+        - name: html
+          mountPath: /usr/share/nginx/html/index.html
+          subPath: index.html
+        - name: config
+          mountPath: /etc/nginx/conf.d/default.conf
+          subPath: nginx.conf
+      volumes:
+      - name: html
+        configMap:
+          name: acestep-frontend
+      - name: config
+        configMap:
+          name: acestep-frontend
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: acestep-frontend
+  namespace: acestep
+spec:
+  selector:
+    app: acestep-frontend
+  ports:
+  - port: 8080
+    targetPort: 8080
+  type: ClusterIP
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: acestep-frontend
+  namespace: acestep
+spec:
+  to:
+    kind: Service
+    name: acestep-frontend
+  port:
+    targetPort: 8080
+  tls:
+    termination: edge

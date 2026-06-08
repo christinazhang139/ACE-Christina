@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: acestep-api
+  namespace: acestep
+  labels:
+    app: acestep-api
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: acestep-api
+  template:
+    metadata:
+      labels:
+        app: acestep-api
+    spec:
+      containers:
+      - name: acestep-api
+        image: <YOUR_REGISTRY>/acestep-api:latest
+        command: ["uv", "run", "acestep-api", "--host", "0.0.0.0", "--port", "8000"]
+        ports:
+        - containerPort: 8000
+        env:
+        - name: ACESTEP_DEVICE
+          value: "auto"
+        - name: ACESTEP_CONFIG_PATH
+          value: "acestep-v15-turbo"
+        - name: ACESTEP_LM_MODEL_PATH
+          value: "acestep-5Hz-lm-0.6B"
+        - name: ACESTEP_LM_BACKEND
+          value: "pt"
+        - name: ACESTEP_INIT_LLM
+          value: "auto"
+        - name: ACESTEP_API_PORT
+          value: "8000"
+        - name: ACESTEP_API_HOST
+          value: "0.0.0.0"
+        resources:
+          limits:
+            nvidia.com/gpu: 1
+            memory: "16Gi"
+          requests:
+            memory: "8Gi"
+        volumeMounts:
+        - name: model-cache
+          mountPath: /root/.cache
+        - name: checkpoints
+          mountPath: /app/ACE-Step-1.5/checkpoints
+          subPath: checkpoints
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 600
+          periodSeconds: 30
+          timeoutSeconds: 15
+          failureThreshold: 40
+      volumes:
+      - name: model-cache
+        persistentVolumeClaim:
+          claimName: acestep-model-cache
+      - name: checkpoints
+        persistentVolumeClaim:
+          claimName: acestep-model-cache
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: acestep-api
+  namespace: acestep
+spec:
+  selector:
+    app: acestep-api
+  ports:
+  - port: 8000
+    targetPort: 8000
+  type: ClusterIP
