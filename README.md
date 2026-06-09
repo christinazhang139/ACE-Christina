@@ -59,7 +59,7 @@ CMU 研究（2026，140 名音乐人）：用 AI 直接辅助创作的作品被�
 
 ## 竞品与市场
 
-详见 [docs/AI-Music-Product-Insights-Report.md](docs/AI-Music-Product-Insights-Report.md)，涵盖：
+详见 [docs/ace-step-实践复盘.md](docs/ace-step-实践复盘.md)，涵盖：
 
 - 7 款开源模型实测对比
 - 专业创作者 90 分钟工作流分析
@@ -73,7 +73,7 @@ CMU 研究（2026，140 名音乐人）：用 AI 直接辅助创作的作品被�
 ACE-Christina/
 ├── README.md                                ← 你在看的这个
 ├── docs/
-│   ├── AI-Music-Product-Insights-Report.md  ← 产品洞察报告（适合面试/分享）
+│   ├── ace-step-实践复盘.md  ← 产品洞察报告（适合面试/分享）
 │   ├── interview-prep.md                    ← 完整踩坑记录（20 个坑）
 │   └── API-设计文档.md                       ← REST API 端点文档
 ├── backend/
